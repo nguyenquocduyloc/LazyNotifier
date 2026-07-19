@@ -147,7 +147,7 @@ class ScheduleData {
     #time = '07:00';
     #content = '';
     #date = '2026-01-01';
-    #color = '#FAFAFA';
+    #color = '#2a2a3a';
     #notify = true;
 
     constructor(id){

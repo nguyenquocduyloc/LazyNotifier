@@ -35,6 +35,25 @@ function checkList(date){
   };
 }
 
+function changeDateByDays(days) {
+  const dateInput = document.getElementById('list__date');
+  const [ddStr, mmStr, yyyyStr] = dateInput.value.split('/');
+  const currentDate = new Date(Number(yyyyStr), Number(mmStr) - 1, Number(ddStr));
+  
+  currentDate.setDate(currentDate.getDate() + days);
+  
+  const yyyy = currentDate.getFullYear();
+  const mm = String(currentDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(currentDate.getDate()).padStart(2, '0');
+  const newDateStr = `${yyyy}-${mm}-${dd}`;
+  
+  dateInput.value = formattedDateDDMM(newDateStr);
+  checkList(newDateStr);
+}
+
+document.querySelector('.date__prev').addEventListener('click', () => changeDateByDays(-1));
+document.querySelector('.date__next').addEventListener('click', () => changeDateByDays(1));
+
 document.getElementById('list__date').value = formattedDateDDMM(getToday());
 checkList(restructureDateDDMM(document.getElementById('list__date').value));
 
@@ -52,18 +71,30 @@ document.getElementById('list__date').addEventListener('input', x => checkList(x
 
 // ===== create row =====
 
+function updateRowTheme(row, color) {
+  // #FAFAFA, #ffff62 are kept for backward compatibility with existing data
+  if (color === '#00FA9A' || color === '#FFD180' || color === '#FAFAFA' || color === '#ffff62') {
+    row.classList.add('schedule__row--light');
+  } else {
+    row.classList.remove('schedule__row--light');
+  }
+}
+
 function restoreScheduleRow(data){
   getCurrentList().getSchedule().forEach(x => {
     const template = document.getElementById('schedule__row--template');
     const newRow = template.content.cloneNode(true);
+    const scheduleRow = newRow.querySelector('.schedule__row');
 
-    newRow.querySelector('.schedule__row').dataset.id = x.getId();
+    scheduleRow.dataset.id = x.getId();
     newRow.querySelector('.row__time').value = x.getTime();
     newRow.querySelector('.row__content').value = x.getContent();
     newRow.querySelector('.row__date').value = x.getDate();
     newRow.querySelector('.color__button').style.backgroundColor = x.getColor();
     newRow.querySelector('.menu__dropdown').style.backgroundColor = x.getColor();
-    newRow.querySelector('.schedule__row').style.backgroundColor = x.getColor();
+    scheduleRow.style.backgroundColor = x.getColor();
+    
+    updateRowTheme(scheduleRow, x.getColor());
     
     const notifyBtn = newRow.querySelector('.row__notify');
     notifyBtn.dataset.notify = x.getNotify();
@@ -80,14 +111,22 @@ function restoreScheduleRow(data){
 function createScheduleRow(){
   const template = document.getElementById('schedule__row--template');
   const newRow = template.content.cloneNode(true);
+  const scheduleRow = newRow.querySelector('.schedule__row');
   const index = getCurrentList().getListLength();
   const newId = Date.now();
   const time = timeSetter();
   const date = formattedDateDDMM(getToday());
 
-  newRow.querySelector('.schedule__row').dataset.id = newId;
+  scheduleRow.dataset.id = newId;
   newRow.querySelector('.row__date').value = date;
   newRow.querySelector('.row__time').value = time;
+  
+  const defaultColor = '#2a2a3a';
+  newRow.querySelector('.color__button').style.backgroundColor = defaultColor;
+  newRow.querySelector('.menu__dropdown').style.backgroundColor = defaultColor;
+  scheduleRow.style.backgroundColor = defaultColor;
+  updateRowTheme(scheduleRow, defaultColor);
+
   getCurrentList().setSchedule(ScheduleData, index, newId);
   getCurrentList().setScheduleTime(time, index);
   getCurrentList().setScheduleDate(date, index);
@@ -156,12 +195,14 @@ function colorTaker(event){
     const color = event.target.dataset.color;
     const index = getCurrentList().getScheduleIndex(getRowId(event));
     
+    const row = event.target.closest('.schedule__row');
     event.target.closest('.row__color').querySelector('.color__button')
     .style.backgroundColor = color;
     event.target.closest('.menu__dropdown')
     .style.backgroundColor = color;
-    event.target.closest('.schedule__row')
-    .style.backgroundColor = color;
+    row.style.backgroundColor = color;
+
+    updateRowTheme(row, color);
 
     saveColorDebounced(color, index);
   }

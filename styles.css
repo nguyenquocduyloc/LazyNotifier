@@ -244,6 +244,11 @@ button {
     transform: translateY(-1px);
 }
 
+.schedule__row:has(.menu__dropdown--open),
+.schedule__row:has(.color__dropdown--open) {
+    z-index: 50;
+}
+
 /* Reset children */
 .schedule__row * {
     background-color: transparent;
@@ -266,6 +271,48 @@ button {
 .schedule__row button:hover {
     background: rgba(255, 255, 255, 0.08);
 }
+
+/* Light Theme overrides for row */
+.schedule__row--light * {
+    color: #0f0f1a;
+}
+.schedule__row--light button:hover {
+    background: rgba(0, 0, 0, 0.08);
+}
+.schedule__row--light .row__time {
+    color: #065f46;
+}
+.schedule__row--light .row__time:focus,
+.schedule__row--light .row__time--onfocus {
+    border-bottom-color: #065f46 !important;
+}
+.schedule__row--light .row__content::placeholder {
+    color: #4b5563;
+}
+.schedule__row--light .row__content:focus {
+    border-bottom-color: #1d4ed8 !important;
+}
+.schedule__row--light .row__date {
+    color: #4b5563;
+}
+.schedule__row--light .row__date:focus,
+.schedule__row--light .row__date--onfocus {
+    color: #0f0f1a;
+    border-bottom-color: #1d4ed8 !important;
+}
+.schedule__row--light .row__delete {
+    color: #4b5563 !important;
+}
+.schedule__row--light .icon-bell {
+    fill: #4b5563;
+}
+.schedule__row--light .row__notify:hover .icon-bell {
+    fill: #b45309;
+}
+.schedule__row--light .row__notify[data-notify="true"] .icon-bell {
+    fill: #065f46;
+}
+
 
 /* ===== Row: Time ===== */
 
